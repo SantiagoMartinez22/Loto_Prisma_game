@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loto Prisma</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Pantalla inicial -->
+    <div id="main-menu" class="screen active">
+        <div class="container">
+            <h1 class="game-title">🎲 Loto Prisma</h1>
+            <p class="game-subtitle">Un juego de probabilidad con tres urnas misteriosas</p>
+            <div class="menu-buttons">
+                <button id="play-btn" class="btn btn-primary">🎮 Jugar</button>
+                <button id="rules-btn" class="btn btn-secondary">📖 Reglas</button>
+                <button id="exit-btn" class="btn btn-tertiary">🚪 Salir</button>
+            </div>
+            
+            <!-- Estadísticas de la sesión -->
+            <div class="stats-panel">
+                <h3>Estadísticas de la Sesión</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Jackpots:</span>
+                        <span id="jackpot-count" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">2dos Lugares:</span>
+                        <span id="second-count" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">3ros Lugares:</span>
+                        <span id="third-count" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Juegos:</span>
+                        <span id="games-count" class="stat-value">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de reglas -->
+    <div id="rules-screen" class="screen">
+        <div class="container">
+            <h2>📖 Reglas del Juego</h2>
+            <div class="rules-content">
+                <div class="rule-section">
+                    <h3>🎯 Objetivo</h3>
+                    <p>Adivina la urna correcta y los números que saldrán sorteados para ganar premios.</p>
+                </div>
+                
+                <div class="rule-section">
+                    <h3>🏺 Las Urnas</h3>
+                    <ul>
+                        <li><span class="urn-red">Urna Roja</span>: contiene números del 1 al 28</li>
+                        <li><span class="urn-green">Urna Verde</span>: contiene números del 1 al 30</li>
+                        <li><span class="urn-blue">Urna Azul</span>: contiene números del 1 al 32</li>
+                    </ul>
+                </div>
+                
+                <div class="rule-section">
+                    <h3>🎮 Cómo Jugar</h3>
+                    <ol>
+                        <li>Elige una urna (Roja, Verde o Azul)</li>
+                        <li>Selecciona 5 números distintos del 1 al 28</li>
+                        <li>El sistema revelará una urna que NO será usada</li>
+                        <li>Puedes quedarte con tu elección o cambiar a la otra urna</li>
+                        <li>Se sortean 5 números de la urna real</li>
+                    </ol>
+                </div>
+                
+                <div class="rule-section">
+                    <h3>🏆 Premios</h3>
+                    <ul>
+                        <li><span class="prize-jackpot">Jackpot</span>: Urna correcta + 5 aciertos</li>
+                        <li><span class="prize-second">2do Lugar</span>: Urna correcta + 4 aciertos</li>
+                        <li><span class="prize-third">3er Lugar</span>: Urna correcta + 3 aciertos</li>
+                        <li><span class="prize-consolation">Consolación</span>: Urna incorrecta + 1-2 aciertos</li>
+                    </ul>
+                </div>
+                
+                <div class="rule-section">
+                    <h3>🧠 Estrategia Monty Hall</h3>
+                    <p><strong>¡Tip!</strong> Cambiar de urna te da 2/3 de probabilidad de elegir la correcta, mientras que quedarte solo te da 1/3.</p>
+                </div>
+            </div>
+            <button id="back-to-menu" class="btn btn-secondary">← Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- Pantalla de selección del jugador -->
+    <div id="selection-screen" class="screen">
+        <div class="container">
+            <h2>🎯 Haz tu Selección</h2>
+            
+            <!-- Selección de urna -->
+            <div class="urn-selection">
+                <h3>1. Elige una urna:</h3>
+                <div class="urn-buttons">
+                    <button id="red-urn" class="urn-btn urn-red" data-urn="red">
+                        🔴 Urna Roja<br>
+                        <small>(1-28)</small>
+                    </button>
+                    <button id="green-urn" class="urn-btn urn-green" data-urn="green">
+                        🟢 Urna Verde<br>
+                        <small>(1-30)</small>
+                    </button>
+                    <button id="blue-urn" class="urn-btn urn-blue" data-urn="blue">
+                        🔵 Urna Azul<br>
+                        <small>(1-32)</small>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selección de números -->
+            <div class="number-selection">
+                <h3>2. Elige 5 números (1-28):</h3>
+                <p class="selection-counter">Números seleccionados: <span id="selected-count">0</span>/5</p>
+                <div id="number-grid" class="number-grid">
+                    <!-- Los números se generarán dinámicamente -->
+                </div>
+            </div>
+
+            <button id="confirm-selection" class="btn btn-primary" disabled>✅ Confirmar Selección</button>
+        </div>
+    </div>
+
+    <!-- Pantalla de revelación Monty Hall -->
+    <div id="revelation-screen" class="screen">
+        <div class="container">
+            <h2>🎭 Momento de la Verdad</h2>
+            <div class="revelation-content">
+                <p class="revelation-text">
+                    Has elegido la <span id="player-choice-display" class="urn-highlight"></span> 
+                    con los números: <span id="player-numbers-display" class="numbers-display"></span>
+                </p>
+                
+                <div class="eliminated-urn">
+                    <p>❌ La <span id="eliminated-urn-display" class="urn-highlight"></span> ha sido eliminada y NO será la urna real.</p>
+                </div>
+                
+                <div class="monty-hall-decision">
+                    <p class="decision-prompt">¿Qué quieres hacer?</p>
+                    <div class="decision-buttons">
+                        <button id="stay-btn" class="btn btn-stay">
+                            🤝 Quedarme<br>
+                            <small>con <span id="stay-urn-name"></span></small>
+                        </button>
+                        <button id="switch-btn" class="btn btn-switch">
+                            🔄 Cambiar<br>
+                            <small>a <span id="switch-urn-name"></span></small>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="probability-hint">
+                    <p>💡 <strong>Pista:</strong> Cambiar te da 2/3 de probabilidad de elegir la urna correcta</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de resultados -->
+    <div id="results-screen" class="screen">
+        <div class="container">
+            <h2>🎊 Resultados</h2>
+            <div class="results-content">
+                <div class="drawn-numbers">
+                    <h3>Números Sorteados:</h3>
+                    <div id="drawn-numbers-display" class="numbers-display large"></div>
+                </div>
+                
+                <div class="real-urn-reveal">
+                    <p>La urna real era: <span id="real-urn-display" class="urn-highlight large"></span></p>
+                </div>
+                
+                <div class="final-choice">
+                    <p>Tu elección final: <span id="final-choice-display" class="urn-highlight"></span></p>
+                    <p>Tus números: <span id="final-numbers-display" class="numbers-display"></span></p>
+                </div>
+                
+                <div class="matches">
+                    <p>Números acertados: <span id="matches-display" class="matches-count"></span></p>
+                    <div id="matched-numbers" class="matched-numbers-display"></div>
+                </div>
+                
+                <div id="prize-announcement" class="prize-announcement">
+                    <!-- El premio se mostrará aquí -->
+                </div>
+            </div>
+            
+            <div class="results-buttons">
+                <button id="play-again-btn" class="btn btn-primary">🎮 Jugar de Nuevo</button>
+                <button id="back-to-main-btn" class="btn btn-secondary">🏠 Menú Principal</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
